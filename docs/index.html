@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LSP Guard — LSPosed 全局防闪退模块</title>
+  <meta name="description" content="LSP Guard 是一个 LSPosed / Xposed 模块，拦截 Java 崩溃、未捕获异常、退出请求与界面退出，并提供本地记录、作用域与通知。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="LSP Guard — LSPosed 全局防闪退模块">
+  <meta property="og:description" content="拦截 Java 崩溃、未捕获异常、退出请求与界面退出。本地记录，按应用开启。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lspatch.xiaofiovo.com/">
+  <meta property="og:image" content="https://lspatch.xiaofiovo.com/assets/icon.svg">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="LSP Guard">
+        <img src="assets/icon.svg" alt="" width="34" height="34">
+        <span class="brand-text">LSP Guard</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">功能</a>
+        <a href="#preview" data-i18n="nav.preview">界面</a>
+        <a href="#install" data-i18n="nav.install">安装</a>
+        <a href="#faq" data-i18n="nav.faq">常见问题</a>
+      </nav>
+
+      <div class="header-actions">
+        <label class="lang-wrap" title="Language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"></use></svg>
+          <select id="lang-select" aria-label="选择语言" data-i18n-aria="a11y.lang">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文（台灣）</option>
+            <option value="zh-MO">繁體中文（澳門）</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题" data-i18n-aria="a11y.theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"></use></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"></use></svg>
+        </button>
+        <a class="btn btn-ghost github-link" href="https://github.com/XiaoFiOvO/LSPGuard" target="_blank" rel="noreferrer" aria-label="在 GitHub 查看 LSP Guard" data-i18n-aria="a11y.github">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>
+          <span data-i18n="nav.github">GitHub</span>
+        </a>
+        <a class="btn btn-primary header-download" href="https://github.com/XiaoFiOvO/LSPGuard/releases/latest" target="_blank" rel="noreferrer" data-download-link>
+          <span data-i18n="nav.download">下载</span>
+        </a>
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="打开导航菜单" aria-controls="nav-links" aria-expanded="false" data-i18n-aria="a11y.menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow" data-i18n="hero.eyebrow">LSPosed / Xposed 模块 · Android 7.0+</span>
+          <h1 data-i18n="hero.title1">LSP Guard</h1>
+          <p class="hero-subtitle" data-i18n="hero.title2">Android 防闪退模块</p>
+          <p class="lead" data-i18n="hero.lead">拦截 Java 崩溃、未捕获异常、退出请求与界面退出。记录保存在本机，可按应用开启，并在拦截时发送通知。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/XiaoFiOvO/LSPGuard/releases/latest" target="_blank" rel="noreferrer" data-download-link>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+              <span data-i18n="hero.download">下载 v1.2.0</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://github.com/XiaoFiOvO/LSPGuard" target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>
+              <span data-i18n="hero.source">查看源码</span>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span data-i18n="hero.meta1">Android 7.0+</span>
+            <span data-i18n="hero.meta2">LSPosed / Xposed</span>
+            <span data-i18n="hero.meta3">MIT 开源</span>
+          </div>
+        </div>
+
+        <figure class="hero-shot">
+          <img src="assets/screens/home.png" alt="LSP Guard 首页截图" data-i18n-alt="hero.phoneAlt" width="540" height="960">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="features.eyebrow">防护范围</span>
+          <h2 data-i18n="features.title">防护范围</h2>
+          <p data-i18n="features.lead">覆盖应用启动、运行和退出三个阶段。</p>
+        </div>
+
+        <div class="feature-list">
+          <article class="feature-row"><span class="feature-index">01</span><div><h3 data-i18n="feature.startup.title">启动阶段兜底</h3><p data-i18n="feature.startup.desc">Application.attach、onCreate 与 ContentProvider 初始化异常不会让应用直接退出。</p></div></article>
+          <article class="feature-row"><span class="feature-index">02</span><div><h3 data-i18n="feature.looper.title">主线程 Looper</h3><p data-i18n="feature.looper.desc">嵌套 Looper 接管主线程消息，单条消息崩溃后继续处理下一条。</p></div></article>
+          <article class="feature-row"><span class="feature-index">03</span><div><h3 data-i18n="feature.thread.title">全线程未捕获异常</h3><p data-i18n="feature.thread.desc">后台线程崩溃只记录，不杀进程；可配置只吞 Exception 或所有 Throwable。</p></div></article>
+          <article class="feature-row"><span class="feature-index">04</span><div><h3 data-i18n="feature.exit.title">退出请求拦截</h3><p data-i18n="feature.exit.desc">System.exit、Runtime.halt、Process.killProcess、sendSignal、Looper.quit 都会被拦下。</p></div></article>
+          <article class="feature-row"><span class="feature-index">05</span><div><h3 data-i18n="feature.ui.title">界面退出拦截</h3><p data-i18n="feature.ui.desc">根 Activity 的 finish、finishAffinity、finishAndRemoveTask 与 moveTaskToBack 不再直接结束应用。</p></div></article>
+          <article class="feature-row"><span class="feature-index">06</span><div><h3 data-i18n="feature.records.title">记录与作用域</h3><p data-i18n="feature.records.desc">SQLite 保存崩溃堆栈；按应用开关；作用域页只显示真正加载过模块的应用。</p></div></article>
+          <article class="feature-row"><span class="feature-index">07</span><div><h3 data-i18n="feature.notify.title">拦截通知</h3><p data-i18n="feature.notify.desc">崩溃或退出被拦截时发系统通知，点开即可查看记录。</p></div></article>
+          <article class="feature-row"><span class="feature-index">08</span><div><h3 data-i18n="feature.update.title">更新检测</h3><p data-i18n="feature.update.desc">每天检查一次 GitHub Releases，也可以在设置里手动检查。</p></div></article>
+        </div>
+
+        <p class="note"><strong data-i18n="native.title">原生崩溃恢复（实验性）</strong><span data-i18n="native.desc">SIGSEGV、SIGABRT、SIGBUS、SIGILL、SIGFPE 信号处理已打包；siglongjmp 恢复默认关闭，因为它在 ART 主线程上可能死锁。</span></p>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="preview">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="preview.eyebrow">界面</span>
+          <h2 data-i18n="preview.title">Material 3 界面</h2>
+          <p data-i18n="preview.lead">深色 / 浅色、全面屏安全区、48dp 触控热区，记录详情和设置使用底部抽屉。</p>
+        </div>
+        <div class="shot-grid">
+          <figure class="shot"><img src="assets/screens/home.png" alt="LSP Guard 首页" width="540" height="960"><figcaption><strong data-i18n="preview.home.title">首页</strong><span data-i18n="preview.home.desc">防护状态、覆盖应用、拦截总数与最近记录。</span></figcaption></figure>
+          <figure class="shot"><img src="assets/screens/records.png" alt="LSP Guard 记录页" width="540" height="960"><figcaption><strong data-i18n="preview.records.title">记录</strong><span data-i18n="preview.records.desc">按崩溃 / 退出筛选，查看完整堆栈并复制。</span></figcaption></figure>
+          <figure class="shot"><img src="assets/screens/scope.png" alt="LSP Guard 作用域页" width="540" height="960"><figcaption><strong data-i18n="preview.scope.title">作用域</strong><span data-i18n="preview.scope.desc">显示实际加载过模块的应用，支持搜索和单应用开关。</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container split">
+        <div class="section-head left">
+          <span class="eyebrow" data-i18n="install.eyebrow">安装</span>
+          <h2 data-i18n="install.title">安装</h2>
+          <p data-i18n="install.lead">先小范围测试，确认稳定后再扩大作用域。</p>
+          <p class="note small" data-i18n="install.note">修改设置后需要重启目标应用；模块不会热更新已加载的进程。</p>
+        </div>
+        <ol class="steps">
+          <li><span class="step-num">01</span><div><h3 data-i18n="install.step1.title">安装 APK</h3><p data-i18n="install.step1.desc">从 Releases 下载并安装 LSPGuard.apk。</p></div></li>
+          <li><span class="step-num">02</span><div><h3 data-i18n="install.step2.title">启用模块</h3><p data-i18n="install.step2.desc">在 LSPosed 中启用 LSP Guard。</p></div></li>
+          <li><span class="step-num">03</span><div><h3 data-i18n="install.step3.title">勾选作用域</h3><p data-i18n="install.step3.desc">选择需要防护的应用；模块会跳过 android 和自身。</p></div></li>
+          <li><span class="step-num">04</span><div><h3 data-i18n="install.step4.title">重启应用</h3><p data-i18n="install.step4.desc">从最近任务划掉目标应用再打开，作用域页会出现它。</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="compat">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="compat.eyebrow">兼容与限制</span>
+          <h2 data-i18n="compat.title">兼容性与限制</h2>
+          <p data-i18n="compat.lead">LSP Guard 是容错工具，不是崩溃修复工具。吞异常可能掩盖真正的问题。</p>
+        </div>
+        <div class="spec-list">
+          <article><h3 data-i18n="compat.item1.title">Android 7.0+</h3><p data-i18n="compat.item1.desc">minSdk 24，targetSdk 33；支持 arm64-v8a、armeabi-v7a、x86、x86_64。</p></article>
+          <article><h3 data-i18n="compat.item2.title">LSPosed / Xposed</h3><p data-i18n="compat.item2.desc">xposedminversion 82；不同 ROM 与 Android 版本的方法签名可能不同。</p></article>
+          <article><h3 data-i18n="compat.item3.title">可能进入坏状态</h3><p data-i18n="compat.item3.desc">Activity 半初始化、资源未加载、锁未释放时，可能表现为黑屏、白屏、点不动或 ANR。</p></article>
+          <article><h3 data-i18n="compat.item4.title">Error 默认也吞</h3><p data-i18n="compat.item4.desc">OOM、StackOverflow、NoClassDefFoundError 默认也会被吃掉；可在设置里关闭“拦截所有 Throwable”。</p></article>
+          <article><h3 data-i18n="compat.item5.title">Native 恢复默认关闭</h3><p data-i18n="compat.item5.desc">siglongjmp 在 ART 主线程上可能死锁，把闪退变成卡死；只建议在测试应用上验证。</p></article>
+          <article><h3 data-i18n="compat.item6.title">加载器兼容性</h3><p data-i18n="compat.item6.desc">部分 LSPosed / Vector / Kitsune 组合可能在加载模块时崩溃；出问题请先在 LSPosed 取消勾选。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container split">
+        <div class="section-head left">
+          <span class="eyebrow" data-i18n="faq.eyebrow">常见问题</span>
+          <h2 data-i18n="faq.title">常见问题</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item"><summary><span data-i18n="faq.q1">安装后为什么没有记录？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a1">需要在 LSPosed 中勾选目标应用，并重启目标应用。作用域页只显示真正加载过模块的应用。</p></details>
+          <details class="faq-item"><summary><span data-i18n="faq.q2">为什么返回键不能退出应用？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a2">界面退出拦截默认开启。需要正常退出时，在设置里临时关闭“拦截界面退出”。</p></details>
+          <details class="faq-item"><summary><span data-i18n="faq.q3">支持哪些 Android 版本？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a3">Android 7.0 及以上。不同 ROM 的 Hook 成功率不同，建议先小范围测试。</p></details>
+          <details class="faq-item"><summary><span data-i18n="faq.q4">会不会让应用变卡？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a4">正常运行时只增加异常处理与记录；上报在后台线程进行。崩溃后的应用状态可能不稳定，这是吞异常的代价。</p></details>
+          <details class="faq-item"><summary><span data-i18n="faq.q5">Native 崩溃能恢复吗？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a5">有实验性开关，但默认关闭。siglongjmp 在 ART 主线程上可能死锁，开启后可能把闪退变成卡死。</p></details>
+          <details class="faq-item"><summary><span data-i18n="faq.q6">会上传我的数据吗？</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></summary><p data-i18n="faq.a6">拦截记录只保存在本机 SQLite。应用只会在检查更新时请求 GitHub Releases API。</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <div class="download-panel">
+          <div class="download-copy">
+            <span class="eyebrow" data-i18n="download.eyebrow">下载</span>
+            <h2 data-i18n="download.title">下载 LSP Guard</h2>
+            <p data-i18n="download.lead">下载最新 APK，在 LSPosed 中启用并勾选作用域。</p>
+            <div class="download-actions">
+              <a class="btn btn-primary" href="https://github.com/XiaoFiOvO/LSPGuard/releases/latest" target="_blank" rel="noreferrer" data-download-link>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+                <span data-i18n="download.button">下载 APK</span>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/XiaoFiOvO/LSPGuard/releases" target="_blank" rel="noreferrer" data-i18n="download.releases">GitHub Releases</a>
+              <a class="btn btn-secondary" href="https://modules.lsposed.org/?q=LSP%20Guard" target="_blank" rel="noreferrer" data-i18n="download.module">LSPosed 模块仓库</a>
+            </div>
+            <p class="note small" data-i18n="download.note">安装前请确认已安装 LSPosed；首次使用建议只勾选一个测试应用。</p>
+          </div>
+          <dl class="download-meta">
+            <div><dt data-i18n="download.versionLabel">最新版本</dt><dd data-i18n="download.versionValue">v1.2.0</dd></div>
+            <div><dt data-i18n="download.sizeLabel">APK 大小</dt><dd data-i18n="download.sizeValue">110 KB</dd></div>
+            <div class="sha"><dt data-i18n="download.shaLabel">SHA-256</dt><dd><code data-i18n="download.shaValue">4B0635C5DB54AA506B2BCE1E0F425D86D2552F6B5EC45E84E5FB271890A983B7</code></dd></div>
+          </dl>
+        </div>
+        <p class="privacy-line"><strong data-i18n="privacy.title">隐私</strong><span data-i18n="privacy.desc">没有账号、没有统计脚本、没有广告。拦截记录只保存在设备本地；检查更新只访问 GitHub Releases API。</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/icon.svg" alt="" width="28" height="28">
+        <span>LSP Guard</span>
+        <span class="footer-sep">·</span>
+        <span data-i18n="footer.tagline">LSPosed 防闪退模块</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/XiaoFiOvO/LSPGuard" target="_blank" rel="noreferrer" data-i18n="footer.source">源码</a>
+        <a href="https://github.com/XiaoFiOvO/LSPGuard/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a href="https://modules.lsposed.org/?q=LSP%20Guard" target="_blank" rel="noreferrer" data-i18n="footer.module">模块仓库</a>
+        <a href="https://github.com/XiaoFiOvO/LSPGuard/blob/main/LICENSE" target="_blank" rel="noreferrer" data-i18n="footer.license">MIT License</a>
+      </nav>
+      <div class="footer-bottom">
+        <span>© 2026 XiaoFiOvO</span>
+        <span data-i18n="footer.website">lspatch.xiaofiovo.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C7.8 2.8 6.8 3.1 6.8 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 5.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>

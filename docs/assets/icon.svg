@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LSP Guard">
+  <defs>
+    <radialGradient id="surface" cx="0.5" cy="0.38" r="0.72">
+      <stop offset="0" stop-color="#1e1e1e"/>
+      <stop offset="0.58" stop-color="#161616"/>
+      <stop offset="1" stop-color="#121212"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#surface)"/>
+  <path d="M256 90c44 28 88 46 140 60v100c0 86-56 150-140 190-84-40-140-104-140-190V150c52-14 96-32 140-60Z"
+        fill="none" stroke="#e8eaed" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

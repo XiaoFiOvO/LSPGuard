@@ -136,7 +136,7 @@ echo [6/10] javac module ...
     set "SRC=!SRC:\=/!"
     echo "!SRC!"
 ) ) > "%BUILD%\srcs.txt"
-set "GEN_R=%BUILD%\gen\com\lspguard\R.java"
+set "GEN_R=%BUILD%\gen\com\xiaofiovo\lspguard\R.java"
 set "GEN_R=!GEN_R:\=/!"
 echo "!GEN_R!" >> "%BUILD%\srcs.txt"
 "%JAVA_HOME%\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -nowarn -bootclasspath "%ANDROID_JAR%" -classpath "%ANDROID_JAR%;%BUILD%\stubclasses" -d "%BUILD%\classes" @"%BUILD%\srcs.txt"
