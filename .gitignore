@@ -1,0 +1,13 @@
+build/
+out/
+*.jks
+*.keystore
+*.apk
+*.idsig
+*.class
+*.jar
+testapp/
+tools/lspatch.jar
+local.properties
+.idea/
+.gradle/
