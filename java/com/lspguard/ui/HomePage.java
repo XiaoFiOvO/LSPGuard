@@ -1,0 +1,101 @@
+package com.lspguard.ui;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.LinearLayout;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import com.lspguard.R;
+import com.lspguard.core.CrashRecord;
+import com.lspguard.data.GuardStore;
+
+import java.util.List;
+
+public final class HomePage implements Page {
+
+    private final MainActivity mActivity;
+    private final View mRoot;
+    private final Switch mMaster;
+    private final TextView mStatusTitle;
+    private final TextView mStatusSubtitle;
+    private final TextView mStatApps;
+    private final TextView mStatTotal;
+    private final TextView mStatToday;
+    private final LinearLayout mLatest;
+    private final TextView mLatestEmpty;
+
+    public HomePage(MainActivity activity) {
+        mActivity = activity;
+        mRoot = LayoutInflater.from(activity).inflate(R.layout.page_home, null, false);
+        mMaster = mRoot.findViewById(R.id.switch_master);
+        mStatusTitle = mRoot.findViewById(R.id.status_title);
+        mStatusSubtitle = mRoot.findViewById(R.id.status_subtitle);
+        mStatApps = mRoot.findViewById(R.id.stat_apps);
+        mStatTotal = mRoot.findViewById(R.id.stat_total);
+        mStatToday = mRoot.findViewById(R.id.stat_today);
+        mLatest = mRoot.findViewById(R.id.latest_container);
+        mLatestEmpty = mRoot.findViewById(R.id.latest_empty);
+
+        mRoot.findViewById(R.id.btn_view_all).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mActivity.selectTab(1);
+            }
+        });
+
+        mMaster.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                mActivity.store().setEnabled(checked);
+                Ui.toast(mActivity, R.string.saved_restart);
+                refresh();
+            }
+        });
+    }
+
+    @Override
+    public View getView() {
+        return mRoot;
+    }
+
+    @Override
+    public void refresh() {
+        GuardStore store = mActivity.store();
+        GuardStore.Stats stats = store.getStats();
+        boolean enabled = store.isEnabled();
+
+        mMaster.setOnCheckedChangeListener(null);
+        mMaster.setChecked(enabled);
+        mMaster.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                mActivity.store().setEnabled(checked);
+                Ui.toast(mActivity, R.string.saved_restart);
+                refresh();
+            }
+        });
+
+        mStatusTitle.setText(enabled ? R.string.protection_on : R.string.protection_off);
+        mStatusSubtitle.setText(mActivity.getString(R.string.intercepted_count, stats.total));
+        mStatApps.setText(String.valueOf(stats.apps));
+        mStatTotal.setText(String.valueOf(stats.total));
+        mStatToday.setText(String.valueOf(stats.today));
+
+        mLatest.removeAllViews();
+        List<CrashRecord> records = store.getRecords(3, "all");
+        if (records.isEmpty()) {
+            mLatestEmpty.setVisibility(View.VISIBLE);
+        } else {
+            mLatestEmpty.setVisibility(View.GONE);
+            LayoutInflater inflater = LayoutInflater.from(mActivity);
+            for (CrashRecord record : records) {
+                View row = inflater.inflate(R.layout.item_record, mLatest, false);
+                RecordAdapter.bind(row, record, mActivity);
+                mLatest.addView(row);
+            }
+        }
+    }
+}

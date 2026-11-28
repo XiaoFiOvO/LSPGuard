@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LSP Guard</string>
+    <string name="app_subtitle">全局防闪退</string>
+
+    <string name="tab_home">首页</string>
+    <string name="tab_records">记录</string>
+    <string name="tab_scope">作用域</string>
+
+    <string name="protection_on">防护运行中</string>
+    <string name="protection_off">防护已暂停</string>
+    <string name="intercepted_count">已拦截 %1$d 次</string>
+    <string name="intercepted_zero">已拦截 0 次</string>
+
+    <string name="stat_apps">覆盖应用</string>
+    <string name="stat_total">拦截总数</string>
+    <string name="stat_today">今日拦截</string>
+
+    <string name="recent_records">最近拦截</string>
+    <string name="view_all">查看全部</string>
+    <string name="records_title">拦截记录</string>
+    <string name="records_subtitle">崩溃与退出记录</string>
+    <string name="scope_subtitle">已加载的应用</string>
+    <string name="clear">清空</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_crash">崩溃</string>
+    <string name="filter_exit">退出</string>
+    <string name="filter_other">其他</string>
+    <string name="empty_records">暂无拦截记录\n目标应用发生崩溃或退出时会出现在这里</string>
+
+    <string name="scope_title">作用域</string>
+    <string name="scope_desc">LSPosed 决定模块加载到哪些应用；这里显示实际加载过本模块的应用。</string>
+    <string name="open_lsposed">打开 LSPosed</string>
+    <string name="empty_scope">还没有应用加载本模块\n请在 LSPosed 中勾选应用并重启目标应用</string>
+    <string name="search_hint">搜索应用或包名</string>
+    <string name="scope_last_seen">最近加载 %1$s</string>
+    <string name="scope_count">加载 %1$d 次</string>
+
+    <string name="settings">设置</string>
+    <string name="settings_title">设置</string>
+    <string name="setting_enabled">启用防护</string>
+    <string name="setting_all">拦截所有 Throwable</string>
+    <string name="setting_exit">拦截退出请求</string>
+    <string name="setting_ui_exit">拦截界面退出（finish/finishAffinity）</string>
+    <string name="setting_looper_quit">拦截主线程 Looper 退出</string>
+    <string name="setting_notify">拦截通知</string>
+    <string name="setting_native">原生崩溃恢复（实验性，可能卡死）</string>
+    <string name="check_update">检查更新</string>
+    <string name="current_version">当前版本 %1$s</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_latest">已是最新版本</string>
+    <string name="update_failed">检查更新失败：%1$s</string>
+    <string name="update_not_configured">更新源未配置</string>
+    <string name="update_available_title">发现新版本 %1$s</string>
+    <string name="update_available_message">%1$s\n\n%2$s</string>
+    <string name="update_open">打开下载页</string>
+    <string name="update_open_failed">无法打开下载页</string>
+    <string name="update_later">稍后</string>
+    <string name="settings_note">修改后需重启目标应用生效。拦截界面退出开启后，根 Activity 的返回键也不会退出；需要正常退出时请临时关闭。原生崩溃恢复默认关闭：siglongjmp 在 ART 中可能死锁，开启后可能把闪退变成卡死，仅建议在测试应用上验证。</string>
+    <string name="notify_channel_name">拦截提醒</string>
+    <string name="notify_channel_desc">崩溃 / 退出被拦截时提醒</string>
+    <string name="notify_title">拦截到%1$s</string>
+    <string name="notify_text">%1$s · %2$s</string>
+
+    <string name="record_detail">拦截详情</string>
+    <string name="copy">复制堆栈</string>
+    <string name="close">关闭</string>
+    <string name="copied">已复制到剪贴板</string>
+    <string name="copy_failed">复制失败</string>
+    <string name="package_label">包名</string>
+    <string name="process_label">进程</string>
+    <string name="thread_label">线程</string>
+    <string name="type_label">类型</string>
+    <string name="time_label">时间</string>
+    <string name="stack_label">堆栈</string>
+
+    <string name="saved_restart">已保存，重启目标应用后生效</string>
+    <string name="clear_confirm_title">清空拦截记录？</string>
+    <string name="clear_confirm_message">此操作不可撤销，作用域列表会保留。</string>
+    <string name="cancel">取消</string>
+    <string name="confirm_clear">清空</string>
+    <string name="open_lsposed_failed">未找到 LSPosed 管理器</string>
+
+    <string name="native_note">覆盖 Java 崩溃、未捕获异常与退出请求；native（SIGSEGV）崩溃需要额外的 native 组件。</string>
+    <string name="hero_scope">Java 崩溃 · 未捕获异常 · 退出请求</string>
+    <string name="latest_empty">暂无拦截记录</string>
+
+    <string name="type_crash">崩溃</string>
+    <string name="type_native">原生崩溃</string>
+    <string name="type_exit">退出</string>
+    <string name="type_ui_exit">界面退出</string>
+    <string name="type_looper">Looper 退出</string>
+    <string name="type_other">其他</string>
+    <string name="unknown_app">未知应用</string>
+</resources>
