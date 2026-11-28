@@ -1,10 +1,10 @@
 # LSP Guard
 
-一个 LSPosed / Xposed 模块：**全局防闪退**。核心逻辑参考小菜豆（com.ldq.connect）的 `LooperProxy` 思路，并扩展成“启动阶段 + 运行期 + 退出请求”三层拦截。
+一个 LSPosed / Xposed 模块：**全局防闪退**。“启动阶段 + 运行期 + 退出请求”三层拦截。
 
 - 包名：`com.lspguard`
 - 版本：1.1.0（versionCode 2）
-- 作用域：不写死，LSPosed 里勾选任意应用即可
+- 作用域：任意应用即
 - 发布页：https://github.com/XiaoFiOvO/LSPGuard/releases
 
 ---
