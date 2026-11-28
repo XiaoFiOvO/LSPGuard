@@ -2,10 +2,10 @@
 
 一个 LSPosed / Xposed 模块：**全局防闪退**。核心逻辑参考小菜豆（com.ldq.connect）的 `LooperProxy` 思路，并扩展成“启动阶段 + 运行期 + 退出请求”三层拦截。
 
-- 包名：`com.xiaofiovo.lspguard`
-- 版本：1.2.0（versionCode 3）
+- 包名：`io.github.xiaofiovo.lspguard`
+- 版本：1.2.1（versionCode 4）
 - 作用域：不写死，LSPosed 里勾选任意应用即可
-- 官网：https://lspatch.xiaofiovo.com
+- 官网：https://lspguard.xiaofiovo.com
 - 发布页：https://github.com/XiaoFiOvO/LSPGuard/releases
 
 ---
@@ -119,7 +119,7 @@ while (true) {
 
 > 这个嵌套 Looper 技巧在腾讯 RMonitor/Matrix 的 `LooperProxy` 里也有；小菜豆模块（`com.ldq.connect`）把它嵌进了自己的 APK。LSP Guard 用的是同一套思路，但把 `catch` 扩到了 `Throwable`，并加了启动阶段与退出请求层。
 
-对应文件：`java/com/xiaofiovo/lspguard/core/LooperGuard.java`
+对应文件：`java/io/github/xiaofiovo/lspguard/core/LooperGuard.java`
 
 ### 3.2 全局 Handler：未捕获异常只记录
 
@@ -129,7 +129,7 @@ Thread.setDefaultUncaughtExceptionHandler(GuardHandler.INSTANCE);
 
 `GuardHandler` 记录后**不杀进程**。同时 Hook 了 `Thread.setDefaultUncaughtExceptionHandler`，应用后续再设置自己的 handler 时，会被替换成我们的，原 handler 被保存；当防护关闭时再把原 handler 放回去。
 
-对应文件：`java/com/xiaofiovo/lspguard/core/GuardHandler.java`、`CrashGuard.java`
+对应文件：`java/io/github/xiaofiovo/lspguard/core/GuardHandler.java`、`CrashGuard.java`
 
 ### 3.3 启动阶段：Application / ContentProvider 兜底
 
@@ -139,7 +139,7 @@ Thread.setDefaultUncaughtExceptionHandler(GuardHandler.INSTANCE);
 - `Instrumentation.callApplicationOnCreate(Application)` → 覆盖 `Application.onCreate`
 - `ActivityThread.installContentProviders(Context, List)` → 覆盖 ContentProvider 初始化
 
-异常被捕获后记录并返回，应用继续启动。对应文件：`java/com/xiaofiovo/lspguard/core/StartupGuard.java`
+异常被捕获后记录并返回，应用继续启动。对应文件：`java/io/github/xiaofiovo/lspguard/core/StartupGuard.java`
 
 ### 3.4 退出请求
 
@@ -153,11 +153,11 @@ Thread.setDefaultUncaughtExceptionHandler(GuardHandler.INSTANCE);
 - `Looper.quit()` / `quitSafely()`（只拦主 Looper）
 - `Activity.finishAffinity()` / `finishAndRemoveTask()`（默认开）
 
-对应文件：`java/com/xiaofiovo/lspguard/core/ExitGuard.java`
+对应文件：`java/io/github/xiaofiovo/lspguard/core/ExitGuard.java`
 
 ### 3.5 跨进程记录 / 配置
 
-- 模块内 `GuardProvider`（authority `com.xiaofiovo.lspguard.provider`）导出，目标应用通过 `ContentResolver.call` 上报记录、读取配置。
+- 模块内 `GuardProvider`（authority `io.github.xiaofiovo.lspguard.provider`）导出，目标应用通过 `ContentResolver.call` 上报记录、读取配置。
 - 目标应用侧 `Reporter` 负责：
   - `config`：读取开关和单应用禁用列表
   - `report`：写入崩溃/退出记录
@@ -165,7 +165,7 @@ Thread.setDefaultUncaughtExceptionHandler(GuardHandler.INSTANCE);
 - 模块 UI 与 Provider 同进程，共享 `GuardStore`（SQLite + SharedPreferences）。
 - 早启动阶段还会尝试 `XSharedPreferences` 读取配置；读不到就使用默认值，随后由 Provider 配置覆盖。
 
-对应文件：`java/com/xiaofiovo/lspguard/data/GuardStore.java`、`GuardProvider.java`、`java/com/xiaofiovo/lspguard/core/Reporter.java`
+对应文件：`java/io/github/xiaofiovo/lspguard/data/GuardStore.java`、`GuardProvider.java`、`java/io/github/xiaofiovo/lspguard/core/Reporter.java`
 
 ### 3.6 更新检测
 
@@ -177,7 +177,7 @@ https://api.github.com/repos/XiaoFiOvO/LSPGuard/releases/latest
 
 取 `tag_name` 与当前 `versionName` 做数字比较；发现新版本时弹出对话框并打开 Release 页面。应用启动后每天最多自动检查一次，也可以在设置抽屉里手动检查。
 
-对应文件：`java/com/xiaofiovo/lspguard/core/UpdateChecker.java`
+对应文件：`java/io/github/xiaofiovo/lspguard/core/UpdateChecker.java`
 
 ---
 
@@ -198,7 +198,7 @@ https://api.github.com/repos/XiaoFiOvO/LSPGuard/releases/latest
    - 这很激进；如果只想吞普通异常，在设置里关闭“拦截所有 Throwable”。
 
 4. **系统进程不处理**
-   - 模块跳过 `android`（system_server）和 `com.xiaofiovo.lspguard` 自身。
+   - 模块跳过 `android`（system_server）和 `io.github.xiaofiovo.lspguard` 自身。
    - 其他系统应用如果被勾选，也会被 Hook；请谨慎。
 
 5. **Hook 可能失败**
@@ -206,7 +206,7 @@ https://api.github.com/repos/XiaoFiOvO/LSPGuard/releases/latest
    - 如果启动阶段 `invokeOriginalMethod` 失败，应用可能无法正常启动；此时请在 LSPosed 取消勾选该应用。
 
 6. **Provider 是导出的**
-   - 为了让目标应用能上报记录，`com.xiaofiovo.lspguard.provider` 没有加权限校验。
+   - 为了让目标应用能上报记录，`io.github.xiaofiovo.lspguard.provider` 没有加权限校验。
    - 这是本地工具，不要把它当安全边界；任何应用理论上都能写假记录。
 
 7. **验证范围**
@@ -263,7 +263,7 @@ build.bat
   AndroidManifest.xml
   assets/xposed_init
   assets/native/<abi>/liblspguard.so
-  java/com/xiaofiovo/lspguard/
+  java/io/github/xiaofiovo/lspguard/
     ModuleEntry.java
     core/ CrashGuard LooperGuard GuardHandler StartupGuard ExitGuard NativeGuard
           Reporter Config CrashRecord ScopeInfo UpdateChecker
@@ -291,10 +291,10 @@ build.bat
 - `javac` 通过；`d8` 生成 `classes.dex`。
 - APK 内确认包含：
   - `classes.dex`
-  - `assets/xposed_init` → `com.xiaofiovo.lspguard.ModuleEntry`
+  - `assets/xposed_init` → `io.github.xiaofiovo.lspguard.ModuleEntry`
   - `AndroidManifest.xml` 中 `xposedmodule=true`、`xposedminversion=82`、`xposeddescription`
 - DEX 中确认：
-  - 存在 `Lcom/xiaofiovo/lspguard/ModuleEntry;`
+  - 存在 `Lio/github/xiaofiovo/lspguard/ModuleEntry;`
   - 存在 `LooperGuard` / `GuardHandler` / `StartupGuard` / `ExitGuard` / `GuardProvider`
   - 不存在 `de.robv.android.xposed` 的桩类定义（只引用，不打包）
 - `apksigner verify`：v2 / v3 通过（自签名证书，属正常）。
@@ -321,8 +321,8 @@ build.bat
 环境：
 
 - 设备：`emulator-5554`（MuMu 5.0，Android 12，x86_64）
-- 测试时用 LSPatch 0.6 CLI 把 `LSPGuard.apk` 嵌入闪退实验室（测试应用）和自建 `com.xiaofiovo.lspguard.test` 测试台
-- 模拟器后来也装了 Magisk + LSPosed Manager；模块已能被 LSPosed 识别为 1.2.0，但本表结果来自 LSPatch 真实进程内测试
+- 测试时用 LSPatch 0.6 CLI 把 `LSPGuard.apk` 嵌入闪退实验室（测试应用）和自建 `io.github.xiaofiovo.lspguard.test` 测试台
+- 模拟器后来也装了 Magisk + LSPosed Manager；模块已能被 LSPosed 识别为 1.2.1，但本表结果来自 LSPatch 真实进程内测试
 - LSPatch 只是测试壳；真实 LSPosed 的加载路径不同
 
 实测结果：
@@ -367,7 +367,7 @@ Fatal signal 11 (SIGSEGV), code 2 (SEGV_ACCERR)
 
 隔离结果：
 
-- 崩溃发生在 `VectorLegacyBridge: Loading class com.xiaofiovo.lspguard.ModuleEntry` 之后、`handleLoadPackage` 之前
+- 崩溃发生在 `VectorLegacyBridge: Loading class io.github.xiaofiovo.lspguard.ModuleEntry` 之后、`handleLoadPackage` 之前
 - 把入口改成**只打一行日志的最小模块**，仍然在同一地址崩溃
 - 在 LSPosed 里**关闭模块**，闪退实验室立刻恢复正常
 - 同一个 APK 用 LSPatch 嵌入时，Java/线程/退出/通知测试全部通过

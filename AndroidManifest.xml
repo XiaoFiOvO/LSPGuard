@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.xiaofiovo.lspguard"
-    android:versionCode="3"
-    android:versionName="1.2.0">
+    package="io.github.xiaofiovo.lspguard"
+    android:versionCode="4"
+    android:versionName="1.2.1">
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -32,7 +32,7 @@
 
         <provider
             android:name=".data.GuardProvider"
-            android:authorities="com.xiaofiovo.lspguard.provider"
+            android:authorities="io.github.xiaofiovo.lspguard.provider"
             android:exported="true"
             android:grantUriPermissions="true" />
 
