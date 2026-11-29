@@ -6,7 +6,7 @@
 - 版本：1.3.1（versionCode 6）
 - 作用域：不写死，LSPosed 里勾选任意应用即可
 - 官网：https://lspguard.xiaofiovo.com
-- 模块仓库：https://github.com/Xposed-Modules-Repo/com.xiaofiovo.lspguard
+- 模块仓库：待 LSPosed 收录（submission issue 被 GitHub 阻止，稍后补）
 - 发布页：https://github.com/XiaoFiOvO/LSPGuard/releases
 
 ---
