@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://lspguard.xiaofiovo.com/assets/icon.svg">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon.svg">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,7 +71,7 @@
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="https://github.com/XiaoFiOvO/LSPGuard/releases/latest" target="_blank" rel="noreferrer" data-download-link>
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
-              <span data-i18n="hero.download">下载 v1.2.1</span>
+              <span data-i18n="hero.download">下载 v1.3.1</span>
             </a>
             <a class="btn btn-secondary btn-lg" href="https://github.com/XiaoFiOvO/LSPGuard" target="_blank" rel="noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>
@@ -105,9 +105,11 @@
           <article class="feature-row"><span class="feature-index">03</span><div><h3 data-i18n="feature.thread.title">全线程未捕获异常</h3><p data-i18n="feature.thread.desc">后台线程崩溃只记录，不杀进程；可配置只吞 Exception 或所有 Throwable。</p></div></article>
           <article class="feature-row"><span class="feature-index">04</span><div><h3 data-i18n="feature.exit.title">退出请求拦截</h3><p data-i18n="feature.exit.desc">System.exit、Runtime.halt、Process.killProcess、sendSignal、Looper.quit 都会被拦下。</p></div></article>
           <article class="feature-row"><span class="feature-index">05</span><div><h3 data-i18n="feature.ui.title">界面退出拦截</h3><p data-i18n="feature.ui.desc">根 Activity 的 finish、finishAffinity、finishAndRemoveTask 与 moveTaskToBack 不再直接结束应用。</p></div></article>
-          <article class="feature-row"><span class="feature-index">06</span><div><h3 data-i18n="feature.records.title">记录与作用域</h3><p data-i18n="feature.records.desc">SQLite 保存崩溃堆栈；按应用开关；作用域页只显示真正加载过模块的应用。</p></div></article>
-          <article class="feature-row"><span class="feature-index">07</span><div><h3 data-i18n="feature.notify.title">拦截通知</h3><p data-i18n="feature.notify.desc">崩溃或退出被拦截时发系统通知，点开即可查看记录。</p></div></article>
-          <article class="feature-row"><span class="feature-index">08</span><div><h3 data-i18n="feature.update.title">更新检测</h3><p data-i18n="feature.update.desc">每天检查一次 GitHub Releases，也可以在设置里手动检查。</p></div></article>
+          <article class="feature-row"><span class="feature-index">06</span><div><h3 data-i18n="feature.records.title">记录与作用域</h3><p data-i18n="feature.records.desc">SQLite 保存堆栈；按崩溃 / 启动 / 线程 / 原生 / 退出分类；应用页按 A-Z 排序，点击查看该应用记录。</p></div></article>
+          <article class="feature-row"><span class="feature-index">07</span><div><h3 data-i18n="feature.notify.title">拦截通知</h3><p data-i18n="feature.notify.desc">崩溃或退出被拦截时发系统通知，5 秒内只提醒一次，并显示应用名与包名。</p></div></article>
+          <article class="feature-row"><span class="feature-index">08</span><div><h3 data-i18n="feature.update.title">更新检测</h3><p data-i18n="feature.update.desc">每天检查一次 GitHub Releases，也可以在设置页里手动检查。</p></div></article>
+          <article class="feature-row"><span class="feature-index">09</span><div><h3 data-i18n="feature.theme.title">Material 3 与自定义颜色</h3><p data-i18n="feature.theme.desc">Google 风格界面，默认色、8 个预设色和自定义色相 / 饱和度，强调色同步到导航、开关、芯片与按钮。</p></div></article>
+          <article class="feature-row"><span class="feature-index">10</span><div><h3 data-i18n="feature.language.title">应用内语言</h3><p data-i18n="feature.language.desc">跟随系统，或手动选择中文（澳门、香港）、中文简体、英语；切换后立即生效。</p></div></article>
         </div>
 
         <p class="note"><strong data-i18n="native.title">原生崩溃恢复（实验性）</strong><span data-i18n="native.desc">SIGSEGV、SIGABRT、SIGBUS、SIGILL、SIGFPE 信号处理已打包；siglongjmp 恢复默认关闭，因为它在 ART 主线程上可能死锁。</span></p>
@@ -119,12 +121,15 @@
         <div class="section-head">
           <span class="eyebrow" data-i18n="preview.eyebrow">界面</span>
           <h2 data-i18n="preview.title">Material 3 界面</h2>
-          <p data-i18n="preview.lead">深色 / 浅色、全面屏安全区、48dp 触控热区，记录详情和设置使用底部抽屉。</p>
+          <p data-i18n="preview.lead">Google 风格排版、描边卡片与全宽底栏；支持深色模式、全面屏安全区和自定义强调色。</p>
         </div>
         <div class="shot-grid">
           <figure class="shot"><img src="assets/screens/home.png" alt="LSP Guard 首页" width="540" height="960"><figcaption><strong data-i18n="preview.home.title">首页</strong><span data-i18n="preview.home.desc">防护状态、覆盖应用、拦截总数与最近记录。</span></figcaption></figure>
           <figure class="shot"><img src="assets/screens/records.png" alt="LSP Guard 记录页" width="540" height="960"><figcaption><strong data-i18n="preview.records.title">记录</strong><span data-i18n="preview.records.desc">按崩溃 / 退出筛选，查看完整堆栈并复制。</span></figcaption></figure>
+          <figure class="shot"><img src="assets/screens/apps.png" alt="LSP Guard 应用页" width="540" height="960"><figcaption><strong data-i18n="preview.apps.title">应用</strong><span data-i18n="preview.apps.desc">按 A-Z 排序拦截过的应用，点击查看该应用的记录。</span></figcaption></figure>
           <figure class="shot"><img src="assets/screens/scope.png" alt="LSP Guard 作用域页" width="540" height="960"><figcaption><strong data-i18n="preview.scope.title">作用域</strong><span data-i18n="preview.scope.desc">显示实际加载过模块的应用，支持搜索和单应用开关。</span></figcaption></figure>
+          <figure class="shot"><img src="assets/screens/settings.png" alt="LSP Guard 设置页" width="540" height="960"><figcaption><strong data-i18n="preview.settings.title">设置</strong><span data-i18n="preview.settings.desc">防护、实验性选项、语言、颜色与关于集中在一页。</span></figcaption></figure>
+          <figure class="shot"><img src="assets/screens/color.png" alt="LSP Guard 颜色设置" width="540" height="960"><figcaption><strong data-i18n="preview.color.title">颜色</strong><span data-i18n="preview.color.desc">默认色、预设色和自定义色相 / 饱和度，立即应用。</span></figcaption></figure>
         </div>
       </div>
     </section>
@@ -194,14 +199,14 @@
                 <span data-i18n="download.button">下载 APK</span>
               </a>
               <a class="btn btn-secondary" href="https://github.com/XiaoFiOvO/LSPGuard/releases" target="_blank" rel="noreferrer" data-i18n="download.releases">GitHub Releases</a>
-              <a class="btn btn-secondary" href="https://github.com/Xposed-Modules-Repo/io.github.xiaofiovo.lspguard" target="_blank" rel="noreferrer" data-i18n="download.module">LSPosed 模块仓库</a>
+              <a class="btn btn-secondary" href="https://github.com/Xposed-Modules-Repo/com.xiaofiovo.lspguard" target="_blank" rel="noreferrer" data-i18n="download.module">LSPosed 模块仓库</a>
             </div>
             <p class="note small" data-i18n="download.note">安装前请确认已安装 LSPosed；首次使用建议只勾选一个测试应用。</p>
           </div>
           <dl class="download-meta">
-            <div><dt data-i18n="download.versionLabel">最新版本</dt><dd data-i18n="download.versionValue">v1.2.1</dd></div>
-            <div><dt data-i18n="download.sizeLabel">APK 大小</dt><dd data-i18n="download.sizeValue">110 KB</dd></div>
-            <div class="sha"><dt data-i18n="download.shaLabel">SHA-256</dt><dd><code data-i18n="download.shaValue">907BE1430F9A5FA3AE475B451CD23E8D1E710B364E3444FA248CF3ED7F114D80</code></dd></div>
+            <div><dt data-i18n="download.versionLabel">最新版本</dt><dd data-i18n="download.versionValue">v1.3.1</dd></div>
+            <div><dt data-i18n="download.sizeLabel">APK 大小</dt><dd data-i18n="download.sizeValue">157 KB</dd></div>
+            <div class="sha"><dt data-i18n="download.shaLabel">SHA-256</dt><dd><code data-i18n="download.shaValue">6966A6C546EA5693FC05DFA04CCCE344CC6FDBB4F95967F3B562255D4705E016</code></dd></div>
           </dl>
         </div>
         <p class="privacy-line"><strong data-i18n="privacy.title">隐私</strong><span data-i18n="privacy.desc">没有账号、没有统计脚本、没有广告。拦截记录只保存在设备本地；检查更新只访问 GitHub Releases API。</span></p>
@@ -220,7 +225,7 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="https://github.com/XiaoFiOvO/LSPGuard" target="_blank" rel="noreferrer" data-i18n="footer.source">源码</a>
         <a href="https://github.com/XiaoFiOvO/LSPGuard/releases" target="_blank" rel="noreferrer">Releases</a>
-        <a href="https://github.com/Xposed-Modules-Repo/io.github.xiaofiovo.lspguard" target="_blank" rel="noreferrer" data-i18n="footer.module">模块仓库</a>
+        <a href="https://github.com/Xposed-Modules-Repo/com.xiaofiovo.lspguard" target="_blank" rel="noreferrer" data-i18n="footer.module">模块仓库</a>
         <a href="https://github.com/XiaoFiOvO/LSPGuard/blob/main/LICENSE" target="_blank" rel="noreferrer" data-i18n="footer.license">MIT License</a>
       </nav>
       <div class="footer-bottom">

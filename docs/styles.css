@@ -511,7 +511,7 @@ button {
 .shot-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 20px;
 }
 
 .shot {
@@ -873,6 +873,10 @@ button {
 
   .github-link span {
     display: none;
+  }
+
+  .shot-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .hero {

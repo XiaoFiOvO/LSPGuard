@@ -2,14 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_xs"
-    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginBottom="@dimen/space_s"
+    android:background="@drawable/bg_list_item"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="72dp"
+    android:minHeight="76dp"
     android:orientation="horizontal"
-    android:padding="@dimen/space_s">
+    android:padding="14dp">
 
     <ImageView
         android:id="@+id/record_icon"

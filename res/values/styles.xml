@@ -28,7 +28,7 @@
     </style>
 
     <style name="TextAppearance.LspGuard.Title" parent="@android:style/TextAppearance.Material.Headline">
-        <item name="android:textSize">28sp</item>
+        <item name="android:textSize">22sp</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -40,8 +40,14 @@
     </style>
 
     <style name="TextAppearance.LspGuard.Section" parent="@android:style/TextAppearance.Material.Subhead">
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/on_surface</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.LspGuard.Label" parent="@android:style/TextAppearance.Material.Caption">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
@@ -58,7 +64,7 @@
     </style>
 
     <style name="TextAppearance.LspGuard.Number" parent="@android:style/TextAppearance.Material.Headline">
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">32sp</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -69,14 +75,14 @@
     </style>
 
     <style name="TextAppearance.LspGuard.Nav" parent="@android:style/TextAppearance.Material.Caption">
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">11sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="Widget.LspGuard.Card" parent="">
         <item name="android:background">@drawable/bg_card</item>
-        <item name="android:elevation">1dp</item>
-        <item name="android:padding">@dimen/space_m</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:padding">16dp</item>
     </style>
 
     <style name="Widget.LspGuard.Chip" parent="">
@@ -85,7 +91,7 @@
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:gravity">center</item>
-        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:minHeight">40dp</item>
         <item name="android:paddingLeft">@dimen/space_m</item>
         <item name="android:paddingRight">@dimen/space_m</item>
         <item name="android:clickable">true</item>
