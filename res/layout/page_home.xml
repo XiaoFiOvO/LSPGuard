@@ -102,6 +102,16 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/btn_silent"
+            style="@style/Widget.LspGuard.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:drawableStart="@drawable/ic_bell_off"
+            android:drawablePadding="@dimen/space_s"
+            android:text="@string/silent_guard" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -28,7 +28,7 @@ public final class ScopePage implements Page {
 
     public ScopePage(final MainActivity activity) {
         mActivity = activity;
-        mRoot = LayoutInflater.from(activity).inflate(R.layout.page_scope, null, false);
+        mRoot = LayoutInflater.from(activity.uiContext()).inflate(R.layout.page_scope, null, false);
         mList = mRoot.findViewById(R.id.list_scopes);
         mEmpty = mRoot.findViewById(R.id.empty_scopes);
         mSearch = mRoot.findViewById(R.id.search_scope);
@@ -38,7 +38,7 @@ public final class ScopePage implements Page {
             ThemeManager.primary()));
         ThemeManager.applyTonalButton((TextView) mRoot.findViewById(R.id.btn_open_lsposed));
 
-        mAdapter = new ScopeAdapter(activity);
+        mAdapter = new ScopeAdapter(activity.uiContext());
         mList.setAdapter(mAdapter);
         mList.setEmptyView(mEmpty);
 

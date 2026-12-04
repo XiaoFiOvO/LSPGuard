@@ -156,4 +156,8 @@
     <string name="type_looper">Looper quit</string>
     <string name="type_other">Other</string>
     <string name="unknown_app">Unknown app</string>
+<string name="silent_guard">Silent guard (no notifications)</string>
+    <string name="silent_guard_on">Silent guard on · tap to restore notifications</string>
+    <string name="silent_guard_enabled">Silent guard enabled: interception continues, notifications are off</string>
+    <string name="silent_guard_disabled">Notifications restored</string>
 </resources>

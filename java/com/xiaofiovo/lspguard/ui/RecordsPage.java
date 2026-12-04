@@ -36,7 +36,7 @@ public final class RecordsPage implements Page {
 
     public RecordsPage(final MainActivity activity) {
         mActivity = activity;
-        mRoot = LayoutInflater.from(activity).inflate(R.layout.page_records, null, false);
+        mRoot = LayoutInflater.from(activity.uiContext()).inflate(R.layout.page_records, null, false);
         mList = mRoot.findViewById(R.id.list_records);
         mEmpty = mRoot.findViewById(R.id.empty_records);
         mChipAll = mRoot.findViewById(R.id.chip_all);
@@ -56,7 +56,7 @@ public final class RecordsPage implements Page {
         ((TextView) mRoot.findViewById(R.id.btn_clear))
             .setTextColor(ThemeManager.error());
 
-        mAdapter = new RecordAdapter(activity);
+        mAdapter = new RecordAdapter(activity.uiContext());
         mList.setAdapter(mAdapter);
         mList.setEmptyView(mEmpty);
 

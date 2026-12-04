@@ -21,7 +21,7 @@ public final class AppsAdapter extends BaseAdapter {
 
     public AppsAdapter(MainActivity activity) {
         mActivity = activity;
-        mInflater = LayoutInflater.from(activity);
+        mInflater = LayoutInflater.from(activity.uiContext());
     }
 
     public void setData(List<Object> data) {

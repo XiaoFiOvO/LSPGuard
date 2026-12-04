@@ -3,7 +3,7 @@
 一个 LSPosed / Xposed 模块：**全局防闪退**。采用“启动阶段 + 运行期 + 退出请求”三层拦截。
 
 - 包名：`com.xiaofiovo.lspguard`
-- 版本：1.3.1（versionCode 6）
+- 版本：1.3.2（versionCode 7）
 - 作用域：不写死，LSPosed 里勾选任意应用即可
 - 官网：https://lspguard.xiaofiovo.com
 - 模块仓库：待 LSPosed 收录（submission issue 被 GitHub 阻止，稍后补）
@@ -29,6 +29,8 @@
 | 通知 | 拦截到崩溃 / 退出时发系统通知；5 秒内只提醒一次，通知显示应用名与包名 | 开 |
 | 记录分类 | 崩溃 / 启动异常 / 线程异常 / 原生崩溃 / 退出 / 界面退出 / Looper 退出 / 其他 | 开 |
 | 应用视图 | 按 A-Z 排序拦截过的应用，点击查看该应用的全部记录 | 开 |
+| 静默守护 | 首页一键开启防护并关闭通知，拦截记录继续保存 | 开（按钮） |
+| 设备适配 | 平板内容限宽居中；手表圆屏 / 方屏紧凑布局、横向页签、可滚动卡片 | 开 |
 | 更新检测 | 启动后每天检查一次 GitHub Releases，也可在设置里手动检查 | 开 |
 | Native 崩溃 | `SIGSEGV` / `SIGABRT` / `SIGBUS` / `SIGILL` / `SIGFPE` 的 `siglongjmp` 恢复 | 关（实验性，可能卡死） |
 
@@ -65,6 +67,9 @@
   - 记录卡片、应用卡片、分类徽章（崩溃红 / 启动橙 / 线程紫 / 原生粉 / 退出黄）
   - 记录详情使用底部抽屉
   - 深色模式（`values-night`）
+  - 首页「静默守护（不通知）」按钮：一键开启防护并关闭通知，再次点击恢复通知
+  - 平板（`smallestScreenWidthDp >= 600`）内容限宽 840dp 并居中
+  - 手表（`layout-watch` + `values-watch`）：紧凑标题、横向页签、圆屏 / 方屏安全边距
   - 全面屏安全区避让（状态栏 / 手势条 / 刘海）
   - 所有可点击项 ≥ 48dp
   - 作用域搜索框在页面顶部，配合 `adjustResize`，软键盘不遮挡输入
@@ -292,10 +297,12 @@ build.bat
             item_record item_app item_app_header item_scope item_option
             dialog_experimental dialog_options dialog_color
             sheet_record_detail
+    layout-watch/ activity_main page_home item_record（手表紧凑布局）
     drawable/ 图标与背景
     values/ colors strings styles dimens（英语兜底）
     values-zh-rCN/ strings（简体中文）
     values-b+zh+Hant/ strings（繁体中文）
+    values-watch/ dimens styles（手表尺寸与字号）
     values-night/ colors styles
     color/ 选择器
     anim/ 底部抽屉动画
@@ -330,7 +337,7 @@ build.bat
 
 - 设备：`127.0.0.1:16384`（MuMu 5.0，Android 12，x86_64）
 - 测试时用 LSPatch 0.6 CLI 把 `LSPGuard.apk` 嵌入闪退实验室（测试应用）和自建 `com.lspguard.test` 测试台
-- 模拟器后来也装了 Magisk + LSPosed Manager；模块已能被 LSPosed 识别为 1.3.1，但本表结果来自 LSPatch 真实进程内测试
+- 模拟器后来也装了 Magisk + LSPosed Manager；模块已能被 LSPosed 识别为 1.3.2，但本表结果来自 LSPatch 真实进程内测试
 - LSPatch 只是测试壳；真实 LSPosed 的加载路径不同
 
 实测结果：
@@ -353,12 +360,17 @@ build.bat
 | ⑭ 设置页 | **成功**，防护开关、实验性弹窗、语言、颜色、关于均可操作 |
 | ⑮ 语言切换 | **成功**，跟随系统 / 繁体 / 简体 / 英语切换后立即重建界面并保持设置页 |
 | ⑯ 颜色设置 | **成功**，默认、预设、自定义色相/饱和度应用后导航、开关、芯片、按钮同步变色 |
+| ⑰ 静默守护 | **成功**，点击后防护保持开启、通知关闭，按钮变为“静默守护已开启”；再次点击恢复通知 |
+| ⑱ 平板布局 | **成功**，`smallestScreenWidthDp >= 600` 时内容限宽 840dp 居中 |
+| ⑲ 手表布局 | **成功**，454×454 @320 圆屏与方屏模拟下使用横向页签、紧凑卡片和可滚动页面 |
 
 UI 实测：
 
 - 首页、记录页、应用页、作用域页、设置页、记录详情抽屉均正常渲染
 - 浅色 / 深色模式正常
 - 底部导航五个槽位在 360dp 宽度下不拥挤
+- 首页静默守护按钮在浅色 / 深色下图标与文字对比正常
+- 平板与手表（圆屏 / 方屏）页面可滚动、无崩溃
 - 作用域页能显示实际加载过的应用和加载次数
 - 记录页可按 8 类筛选，应用筛选条可一键查看全部
 - 应用页显示图标、包名、分类计数与总次数

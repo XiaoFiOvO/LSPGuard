@@ -7,11 +7,14 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -39,6 +42,11 @@ public final class MainActivity extends Activity {
     private View mNavSettings;
     private TextView mSubtitle;
     private RecordsPage mRecordsPage;
+    private View mDivider;
+    private Context mUiContext;
+    private boolean mWatch;
+    private boolean mForceRound;
+    private TextView[] mWatchTabs;
 
     private View[] mNavPills;
     private ImageView[] mNavIcons;
@@ -65,7 +73,26 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ThemeManager.init(this);
-        setContentView(R.layout.activity_main);
+        boolean forceWatch = getIntent() != null
+            && getIntent().getBooleanExtra("force_watch", false);
+        mForceRound = forceWatch && getIntent().getBooleanExtra("force_round", false);
+        if (forceWatch) {
+            Configuration configuration =
+                new Configuration(getResources().getConfiguration());
+            configuration.uiMode = (configuration.uiMode & ~Configuration.UI_MODE_TYPE_MASK)
+                | Configuration.UI_MODE_TYPE_WATCH;
+            if (mForceRound) {
+                configuration.screenLayout |= Configuration.SCREENLAYOUT_ROUND_YES;
+            }
+            Context watchContext = createConfigurationContext(configuration);
+            mUiContext = watchContext;
+            View watchRoot = LayoutInflater.from(watchContext)
+                .inflate(R.layout.activity_main, null);
+            setContentView(watchRoot);
+        } else {
+            mUiContext = this;
+            setContentView(R.layout.activity_main);
+        }
 
         GuardNotifier.ensureChannel(this);
         if (Build.VERSION.SDK_INT >= 33
@@ -75,10 +102,12 @@ public final class MainActivity extends Activity {
         }
 
         View root = findViewById(R.id.root);
+        mWatch = isWatchMode() || forceWatch;
         mTopBar = findViewById(R.id.top_bar);
         mBottomNav = findViewById(R.id.bottom_nav);
         mContent = findViewById(R.id.content);
         mSubtitle = findViewById(R.id.top_subtitle);
+        mDivider = findViewById(R.id.nav_divider);
         mNavHome = findViewById(R.id.nav_home);
         mNavRecords = findViewById(R.id.nav_records);
         mNavApps = findViewById(R.id.nav_apps);
@@ -108,6 +137,7 @@ public final class MainActivity extends Activity {
         };
 
         Insets.apply(this, root, mTopBar, mBottomNav, mContent);
+        applyResponsiveLayout();
 
         mRecordsPage = new RecordsPage(this);
         mPages = new Page[]{
@@ -118,37 +148,41 @@ public final class MainActivity extends Activity {
             new SettingsPage(this)
         };
 
-        mNavHome.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                selectTab(0);
-            }
-        });
-        mNavRecords.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                mRecordsPage.clearPackageFilter();
-                selectTab(1);
-            }
-        });
-        mNavApps.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                selectTab(2);
-            }
-        });
-        mNavScope.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                selectTab(3);
-            }
-        });
-        mNavSettings.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                selectTab(4);
-            }
-        });
+        if (mNavHome != null) {
+            mNavHome.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    selectTab(0);
+                }
+            });
+            mNavRecords.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    mRecordsPage.clearPackageFilter();
+                    selectTab(1);
+                }
+            });
+            mNavApps.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    selectTab(2);
+                }
+            });
+            mNavScope.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    selectTab(3);
+                }
+            });
+            mNavSettings.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    selectTab(4);
+                }
+            });
+        } else {
+            setupWatchTabs();
+        }
 
         int start = sPendingTab;
         sPendingTab = -1;
@@ -165,6 +199,73 @@ public final class MainActivity extends Activity {
                 }
             }, 1500L);
         }
+    }
+
+    private boolean isWatchMode() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK)
+            == Configuration.UI_MODE_TYPE_WATCH;
+    }
+
+    private void setupWatchTabs() {
+        mWatchTabs = new TextView[]{
+            findViewById(R.id.watch_tab_home),
+            findViewById(R.id.watch_tab_records),
+            findViewById(R.id.watch_tab_apps),
+            findViewById(R.id.watch_tab_scope),
+            findViewById(R.id.watch_tab_settings)
+        };
+        for (int i = 0; i < mWatchTabs.length; i++) {
+            final int index = i;
+            if (mWatchTabs[i] == null) {
+                continue;
+            }
+            mWatchTabs[i].setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (index == 1) {
+                        mRecordsPage.clearPackageFilter();
+                    }
+                    selectTab(index);
+                }
+            });
+        }
+    }
+
+    private void applyResponsiveLayout() {
+        if (mWatch) {
+            boolean round = mForceRound || (Build.VERSION.SDK_INT >= 23
+                && getResources().getConfiguration().isScreenRound());
+            int side = Ui.dp(this, round ? 10 : 4);
+            mContent.setPadding(side, 0, side, 0);
+            mContent.setClipToPadding(false);
+            return;
+        }
+        if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
+            int width = Math.min(getResources().getDisplayMetrics().widthPixels,
+                Ui.dp(this, 840));
+            centerWidth(mTopBar, width);
+            centerWidth(mContent, width);
+            if (mDivider != null) {
+                centerWidth(mDivider, width);
+            }
+            if (mBottomNav != null) {
+                centerWidth(mBottomNav, width);
+            }
+        }
+    }
+
+    private void centerWidth(View view, int width) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams linear = (LinearLayout.LayoutParams) params;
+            linear.width = width;
+            linear.gravity = Gravity.CENTER_HORIZONTAL;
+            view.setLayoutParams(linear);
+        }
+    }
+
+    public Context uiContext() {
+        return mUiContext == null ? this : mUiContext;
     }
 
     public static void setPendingTab(int index) {
@@ -192,9 +293,17 @@ public final class MainActivity extends Activity {
     }
 
     private void updateNavigation() {
-        for (int i = 0; i < mNavPills.length; i++) {
-            ThemeManager.applyNavItem(mNavPills[i], mNavIcons[i], mNavLabels[i],
-                mCurrent == i);
+        if (mWatch && mWatchTabs != null) {
+            for (int i = 0; i < mWatchTabs.length; i++) {
+                if (mWatchTabs[i] != null) {
+                    ThemeManager.applyWatchTab(mWatchTabs[i], mCurrent == i);
+                }
+            }
+        } else {
+            for (int i = 0; i < mNavPills.length; i++) {
+                ThemeManager.applyNavItem(mNavPills[i], mNavIcons[i], mNavLabels[i],
+                    mCurrent == i);
+            }
         }
         if (mCurrent == 0) {
             mSubtitle.setText(R.string.app_subtitle);

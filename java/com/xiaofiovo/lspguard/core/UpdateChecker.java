@@ -15,7 +15,7 @@ public final class UpdateChecker {
 
     public static final String OWNER = "XiaoFiOvO";
     public static final String REPO = "LSPGuard";
-    public static final String FALLBACK_VERSION = "1.3.1";
+    public static final String FALLBACK_VERSION = "1.3.2";
 
     private static final String API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/releases/latest";
 

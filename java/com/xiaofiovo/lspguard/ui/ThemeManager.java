@@ -296,6 +296,11 @@ public final class ThemeManager {
         label.setTextColor(color);
     }
 
+    public static void applyWatchTab(TextView tab, boolean selected) {
+        tab.setBackground(chip(selected));
+        tab.setTextColor(selected ? sPrimary : sOnSurfaceVariant);
+    }
+
     public static int dp(float value) {
         return (int) (value * sDensity + 0.5f);
     }

@@ -30,8 +30,9 @@ public final class Insets {
         final int bottomPadding = topBar.getPaddingBottom();
         final int startPadding = topBar.getPaddingStart();
         final int endPadding = topBar.getPaddingEnd();
-        final int navTop = bottomNav.getPaddingTop();
-        final int navBottom = bottomNav.getPaddingBottom();
+        final int navTop = bottomNav == null ? 0 : bottomNav.getPaddingTop();
+        final int navBottom = bottomNav == null ? 0 : bottomNav.getPaddingBottom();
+        final int contentBottom = content.getPaddingBottom();
 
         if (Build.VERSION.SDK_INT >= 30) {
             Api30.edgeToEdge(window);
@@ -58,7 +59,12 @@ public final class Insets {
                 }
                 topBar.setPaddingRelative(startPadding, topPadding + top, endPadding, bottomPadding);
                 int extraBottom = Build.VERSION.SDK_INT >= 26 ? bottom : 0;
-                bottomNav.setPadding(0, navTop, 0, navBottom + extraBottom);
+                if (bottomNav != null) {
+                    bottomNav.setPadding(0, navTop, 0, navBottom + extraBottom);
+                } else {
+                    content.setPadding(content.getPaddingLeft(), content.getPaddingTop(),
+                        content.getPaddingRight(), contentBottom + extraBottom);
+                }
                 view.setPadding(left, 0, right, 0);
                 return insets;
             }

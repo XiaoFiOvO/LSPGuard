@@ -28,7 +28,7 @@ public final class SettingsPage implements Page {
 
     public SettingsPage(final MainActivity activity) {
         mActivity = activity;
-        mRoot = LayoutInflater.from(activity).inflate(R.layout.page_settings, null, false);
+        mRoot = LayoutInflater.from(activity.uiContext()).inflate(R.layout.page_settings, null, false);
 
         mValueLanguage = mRoot.findViewById(R.id.value_language);
         mValueColor = mRoot.findViewById(R.id.value_color);

@@ -156,4 +156,8 @@
     <string name="type_looper">Looper 退出</string>
     <string name="type_other">其他</string>
     <string name="unknown_app">未知应用</string>
+<string name="silent_guard">静默守护（不通知）</string>
+    <string name="silent_guard_on">静默守护已开启 · 点按恢复通知</string>
+    <string name="silent_guard_enabled">已开启静默守护：拦截继续，通知关闭</string>
+    <string name="silent_guard_disabled">已恢复通知</string>
 </resources>

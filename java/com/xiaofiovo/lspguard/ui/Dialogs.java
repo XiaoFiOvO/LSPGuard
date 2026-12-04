@@ -375,10 +375,19 @@ public final class Dialogs {
         }
         int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = activity.getResources().getDisplayMetrics().heightPixels;
-        int width = Math.min(screenWidth - ThemeManager.dp(32), ThemeManager.dp(widthDp));
-        int height = heightRatio > 0f
-            ? Math.min((int) (screenHeight * heightRatio), screenHeight - ThemeManager.dp(64))
-            : WindowManager.LayoutParams.WRAP_CONTENT;
+        boolean watch = (activity.getResources().getConfiguration().uiMode
+            & android.content.res.Configuration.UI_MODE_TYPE_MASK)
+            == android.content.res.Configuration.UI_MODE_TYPE_WATCH;
+        int margin = ThemeManager.dp(watch ? 16 : 32);
+        int width = Math.min(screenWidth - margin, ThemeManager.dp(widthDp));
+        int height;
+        if (watch) {
+            height = Math.min((int) (screenHeight * 0.9f), screenHeight - ThemeManager.dp(16));
+        } else if (heightRatio > 0f) {
+            height = Math.min((int) (screenHeight * heightRatio), screenHeight - ThemeManager.dp(64));
+        } else {
+            height = WindowManager.LayoutParams.WRAP_CONTENT;
+        }
         window.setLayout(width, height);
         window.setGravity(Gravity.CENTER);
     }

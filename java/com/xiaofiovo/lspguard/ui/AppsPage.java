@@ -26,7 +26,7 @@ public final class AppsPage implements Page {
 
     public AppsPage(MainActivity activity) {
         mActivity = activity;
-        mRoot = LayoutInflater.from(activity).inflate(R.layout.page_apps, null, false);
+        mRoot = LayoutInflater.from(activity.uiContext()).inflate(R.layout.page_apps, null, false);
         mList = mRoot.findViewById(R.id.list_apps);
         mEmpty = mRoot.findViewById(R.id.empty_apps);
         mAdapter = new AppsAdapter(activity);

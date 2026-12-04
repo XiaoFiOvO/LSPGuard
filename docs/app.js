@@ -137,6 +137,10 @@
     document.documentElement.dataset.theme = target;
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", target === "light" ? "#f4f7fd" : "#07111f");
+    $$("img[data-shot]").forEach((img) => {
+      const name = img.getAttribute("data-shot");
+      if (name) img.src = `assets/screens/${target}/${name}.png`;
+    });
     if (persist) {
       try {
         localStorage.setItem(STORAGE_THEME, target);
