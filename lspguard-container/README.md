@@ -17,6 +17,7 @@
 - 包名：`com.xiaofiovo.lspguard.container`
 - 验证环境：MuMu 模拟器 Android 12（API 32，x86_64）
 - GitHub 分支：`XiaoFiOvO/LSPGuard` 的 `container` 分支（从 `main` 创建；`main` 保持 1.3.2 不动）
+- 远程仓库中的工程目录：`lspguard-container/`（`release.jks` 未提交；首次构建会自动生成新 keystore）
 - 本地工程：`D:\app\lspguard-container`
 
 ## 已实现
