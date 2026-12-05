@@ -86,7 +86,7 @@ build.bat
 D:\app\lspguard-container\build\LSPGuardContainer.apk
 ```
 
-脚本步骤：aapt2 编译/链接资源 → 编译 hidden API 桩 → javac → d8 → 写入 classes.dex → zipalign → apksigner。签名默认使用工程内 `release.jks`（与 LSP Guard 1.3.2 相同的 release key，包名不同）。
+脚本步骤：aapt2 编译/链接资源 → 编译 hidden API 桩 → javac → d8 → 写入 classes.dex → zipalign → apksigner。本地签名默认使用工程内 `release.jks`（与 LSP Guard 1.3.2 相同 key，包名不同）；远程仓库未提交该密钥，缺失时脚本会自动生成新 keystore。
 
 安装：
 
