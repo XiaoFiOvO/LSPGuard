@@ -2,11 +2,14 @@ package com.xiaofiovo.lspguard.container.container;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ServiceInfo;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
 
@@ -31,6 +34,10 @@ public final class ContainerHooks {
     private static final String TAG = "LspContainer";
     private static final int MSG_LAUNCH_ACTIVITY = 100;
     private static final int MSG_NEW_INTENT = 112;
+    private static final int MSG_CREATE_SERVICE = 114;
+    private static final int MSG_SERVICE_ARGS = 115;
+    private static final int MSG_STOP_SERVICE = 116;
+    private static final int MSG_BIND_SERVICE = 121;
     private static final int MSG_RELAUNCH_ACTIVITY = 126;
     private static final int MSG_EXECUTE_TRANSACTION = 159;
 
@@ -59,6 +66,11 @@ public final class ContainerHooks {
             PackageManagerHook.install(sContext);
         } catch (Throwable t) {
             Log.e(TAG, "install package manager hook failed", t);
+        }
+        try {
+            SystemServiceHooks.install(sContext);
+        } catch (Throwable t) {
+            Log.e(TAG, "install system service hooks failed", t);
         }
     }
 
@@ -170,6 +182,14 @@ public final class ContainerHooks {
                     rewriteActivityRecord(msg.obj, false);
                 } else if (msg.what == MSG_NEW_INTENT && msg.obj != null) {
                     rewriteActivityRecord(msg.obj, true);
+                } else if (msg.what == MSG_CREATE_SERVICE && msg.obj != null) {
+                    rewriteCreateService(msg.obj);
+                } else if (msg.what == MSG_SERVICE_ARGS && msg.obj != null) {
+                    rewriteServiceArgs(msg.obj);
+                } else if (msg.what == MSG_BIND_SERVICE && msg.obj != null) {
+                    rewriteServiceIntent(msg.obj, "intent");
+                } else if (msg.what == MSG_STOP_SERVICE && msg.obj != null) {
+                    rewriteServiceIntent(msg.obj, "intent");
                 }
             } catch (Throwable t) {
                 Log.e(TAG, "rewrite message failed, what=" + msg.what, t);
@@ -206,7 +226,8 @@ public final class ContainerHooks {
         }
     }
 
-    private static void rewriteTransaction(Object transaction) {        List<?> callbacks = null;
+    private static void rewriteTransaction(Object transaction) {
+        List<?> callbacks = null;
         try {
             Method method = transaction.getClass().getMethod("getCallbacks");
             Object value = method.invoke(transaction);
@@ -342,6 +363,93 @@ public final class ContainerHooks {
         }
         setField(record, "intent", original != null ? original
             : buildIntent(intent, packageName, className));
+    }
+
+    private static void rewriteCreateService(Object data) {
+        ServiceInfo info = (ServiceInfo) getField(data, "info");
+        Intent intent = (Intent) getField(data, "intent");
+        if (info == null || !ContainerIntents.isStubService(info.name)) {
+            return;
+        }
+        Log.i(TAG, "createService stub=" + info.name + " intent=" + intent
+            + " extras=" + (intent == null ? null : intent.getExtras()));
+        Intent original = ContainerIntents.original(intent);
+        String packageName = ContainerIntents.targetPackage(intent);
+        String className = ContainerIntents.targetClass(intent);
+        if (packageName == null || className == null) {
+            String[] target = ContainerManager.get(sContext).resolveServiceStub(info.name);
+            if (target != null) {
+                packageName = target[0];
+                className = target[1];
+            }
+        }
+        if (packageName == null && original != null && original.getComponent() != null) {
+            packageName = original.getComponent().getPackageName();
+            className = original.getComponent().getClassName();
+        }
+        if (packageName == null || className == null) {
+            Log.w(TAG, "stub service without target metadata: " + info.name);
+            return;
+        }
+        ServiceInfo target = ContainerManager.get(sContext)
+            .loadServiceInfo(packageName, className);
+        if (target == null) {
+            ContainerCrashHandler.recordStartupFailure(packageName,
+                "找不到目标 Service: " + className);
+            return;
+        }
+        setField(data, "info", target);
+        if (original != null) {
+            setField(data, "intent", original);
+        }
+        final Object token = getField(data, "token");
+        postFixServiceContext(token);
+        Log.i(TAG, "rewrote CreateServiceData -> " + packageName + "/" + className);
+    }
+
+    private static void rewriteServiceArgs(Object data) {
+        Intent args = (Intent) getField(data, "args");
+        Intent original = ContainerIntents.original(args);
+        if (original != null) {
+            setField(data, "args", original);
+        }
+    }
+
+    private static void rewriteServiceIntent(Object data, String fieldName) {
+        Intent intent = (Intent) getField(data, fieldName);
+        Intent original = ContainerIntents.original(intent);
+        if (original != null) {
+            setField(data, fieldName, original);
+        }
+    }
+
+    private static void postFixServiceContext(final Object token) {
+        if (token == null) {
+            return;
+        }
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Object thread = currentActivityThread();
+                    if (thread == null) {
+                        return;
+                    }
+                    Field field = thread.getClass().getDeclaredField("mServices");
+                    field.setAccessible(true);
+                    Object value = field.get(thread);
+                    if (!(value instanceof Map)) {
+                        return;
+                    }
+                    Object service = ((Map<?, ?>) value).get(token);
+                    if (service instanceof Service) {
+                        ContainerRuntime.fixOpPackage((Service) service);
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "fix service context failed", t);
+                }
+            }
+        });
     }
 
     private static Intent buildIntent(Intent stub, String packageName, String className) {

@@ -7,6 +7,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -39,6 +40,9 @@ public final class ContainerManager {
     public static final int IMPORT_OK = 0;
     public static final int IMPORT_EXISTS = 1;
     public static final int IMPORT_ERROR = 2;
+
+    private static final String SERVICE_STUB_PREFS = "container_services";
+    private static final int SERVICE_STUB_COUNT = 4;
 
     private static ContainerManager sInstance;
 
@@ -296,8 +300,66 @@ public final class ContainerManager {
         return activityInfo;
     }
 
-    public PackageInfo loadPackageInfo(ContainerApp app) {
-        synchronized (mPackageInfoCache) {
+    public ServiceInfo loadServiceInfo(String packageName, String className) {
+        ContainerApp app = mStore.getContainer(packageName);
+        if (app == null) {
+            return null;
+        }
+        PackageInfo packageInfo = loadPackageInfo(app);
+        ApplicationInfo applicationInfo = buildApplicationInfo(app, packageInfo);
+        ServiceInfo serviceInfo = null;
+        if (packageInfo != null && packageInfo.services != null) {
+            for (ServiceInfo info : packageInfo.services) {
+                if (info != null && className.equals(info.name)) {
+                    serviceInfo = info;
+                    break;
+                }
+            }
+        }
+        if (serviceInfo == null) {
+            serviceInfo = new ServiceInfo();
+            serviceInfo.name = className;
+        }
+        serviceInfo.applicationInfo = applicationInfo;
+        serviceInfo.packageName = app.packageName;
+        serviceInfo.enabled = true;
+        if (serviceInfo.processName == null) {
+            serviceInfo.processName = app.packageName;
+        }
+        return serviceInfo;
+    }
+
+    public String serviceStubClass(String packageName, String className) {
+        for (int i = 0; i < SERVICE_STUB_COUNT; i++) {
+            String stub = StubService.class.getName() + i;
+            String[] target = resolveServiceStub(stub);
+            if (target == null || (packageName.equals(target[0]) && className.equals(target[1]))) {
+                return stub;
+            }
+        }
+        int index = Math.abs((packageName + "#" + className).hashCode()) % SERVICE_STUB_COUNT;
+        return StubService.class.getName() + index;
+    }
+
+    public void registerServiceStub(String stubClass, String packageName, String className) {
+        mContext.getSharedPreferences(SERVICE_STUB_PREFS, Context.MODE_PRIVATE)
+            .edit().putString(stubClass, packageName + "|" + className).apply();
+    }
+
+    public String[] resolveServiceStub(String stubClass) {
+        String value = mContext.getSharedPreferences(SERVICE_STUB_PREFS, Context.MODE_PRIVATE)
+            .getString(stubClass, null);
+        if (value == null) {
+            return null;
+        }
+        int split = value.indexOf('|');
+        if (split <= 0 || split >= value.length() - 1) {
+            return null;
+        }
+        return new String[]{value.substring(0, split), value.substring(split + 1)};
+    }
+
+    public PackageInfo loadPackageInfo(ContainerApp app) {        synchronized (mPackageInfoCache) {
             PackageInfo cached = mPackageInfoCache.get(app.packageName);
             if (cached != null) {
                 return cached;

@@ -5,10 +5,15 @@ import android.content.Intent;
 import android.os.IBinder;
 
 /**
- * Reserved stub for the next stage (target services). Declared in the manifest now so the
- * component plumbing is ready.
+ * Stub service pool base. The Binder proxy maps target services onto StubService0..3; the
+ * client-side hook then replaces CreateServiceData.info/intent with the target values.
  */
-public final class StubService extends Service {
+public class StubService extends Service {
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return START_NOT_STICKY;
+    }
 
     @Override
     public IBinder onBind(Intent intent) {

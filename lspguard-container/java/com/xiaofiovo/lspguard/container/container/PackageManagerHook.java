@@ -1,8 +1,8 @@
 package com.xiaofiovo.lspguard.container.container;
 
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Process;
 import android.util.Log;
 
@@ -66,6 +66,28 @@ final class PackageManagerHook {
         public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             try {
                 String name = method.getName();
+                if ("checkPermission".equals(name) || "checkSelfPermission".equals(name)) {
+                    if (findContainerPackage(args) != null) {
+                        return PackageManager.PERMISSION_GRANTED;
+                    }
+                }
+                if ("checkSignatures".equals(name)) {
+                    if (findContainerPackage(args) != null) {
+                        return PackageManager.SIGNATURE_MATCH;
+                    }
+                }
+                if ("checkUidSignatures".equals(name) && args != null) {
+                    for (Object arg : args) {
+                        if (arg instanceof Integer && (Integer) arg == Process.myUid()) {
+                            return PackageManager.SIGNATURE_MATCH;
+                        }
+                    }
+                }
+                if ("getPackagesForUid".equals(name) && args != null
+                    && args.length > 0 && args[0] instanceof Integer
+                    && (Integer) args[0] == Process.myUid()) {
+                    return containerPackages();
+                }
                 if (args != null && args.length >= 1 && args[0] instanceof String) {
                     String packageName = (String) args[0];
                     ContainerManager manager = ContainerManager.get(mContext);
@@ -93,6 +115,31 @@ final class PackageManagerHook {
             } catch (InvocationTargetException e) {
                 throw e.getCause();
             }
+        }
+
+        private String findContainerPackage(Object[] args) {
+            if (args == null) {
+                return null;
+            }
+            for (Object arg : args) {
+                if (arg instanceof String) {
+                    try {
+                        if (ContainerManager.get(mContext).isContainerPackage((String) arg)) {
+                            return (String) arg;
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            return null;
+        }
+
+        private String[] containerPackages() {
+            java.util.List<String> packages = new java.util.ArrayList<String>();
+            for (ContainerApp app : ContainerManager.get(mContext).list()) {
+                packages.add(app.packageName);
+            }
+            return packages.toArray(new String[0]);
         }
     }
 }

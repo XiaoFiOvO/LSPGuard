@@ -388,43 +388,7 @@ public final class ContainerInstrumentation extends Instrumentation {
         if (intent == null || mContext == null) {
             return intent;
         }
-        if (intent.getSelector() != null) {
-            // A selector is resolved by the system; leave it alone.
-            return intent;
-        }
-        ComponentName component = intent.getComponent();
-        String packageName = component != null
-            ? component.getPackageName() : intent.getPackage();
-        if (packageName == null) {
-            return intent;
-        }
-        try {
-            ContainerManager manager = ContainerManager.get(mContext);
-            if (!manager.isContainerPackage(packageName)) {
-                return intent;
-            }
-            if (component == null) {
-                ContainerApp app = manager.find(packageName);
-                if (app == null || app.launcherActivity == null) {
-                    return intent;
-                }
-                component = new ComponentName(packageName, app.launcherActivity);
-            }
-            if (StubActivity.class.getName().equals(component.getClassName())) {
-                return intent;
-            }
-            Intent original = new Intent(intent);
-            Intent stub = new Intent(intent);
-            stub.setComponent(new ComponentName(mContext.getPackageName(),
-                StubActivity.class.getName()));
-            stub.putExtra(StubActivity.EXTRA_ORIGINAL_INTENT, original);
-            stub.putExtra(StubActivity.EXTRA_TARGET_PACKAGE, packageName);
-            stub.putExtra(StubActivity.EXTRA_TARGET_CLASS, component.getClassName());
-            return stub;
-        } catch (Throwable t) {
-            Log.e(TAG, "rewrite intent failed", t);
-            return intent;
-        }
+        return ContainerIntents.activityStub(mContext, intent);
     }
 
     private boolean isContainer(String packageName) {
